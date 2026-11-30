@@ -14,13 +14,7 @@ docker compose up --build
 Open in **Google Chrome** and allow microphone access. No secret keys are needed; the app shows "AI key not set" and uses offline understanding.
 
 ### Without Docker
-```bash
-docker compose up --build
-# open http://localhost:3000 in Google Chrome
-# officer dashboard: http://localhost:3000/officer.html
-```
-No secret keys needed. Without Docker: Serve the folder and open it in **Google Chrome** (Chrome's speech recognition supports Indian languages):
-
+Serve the folder and open it in Google Chrome:
 ```bash
 python3 -m http.server 8000
 # citizen app:   http://localhost:8000/

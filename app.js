@@ -25,6 +25,16 @@ $("lang").onchange = () => {
 };
 
 // ---------- speech out ----------
+// Prefer the most natural voice available: Chrome's Google voices first, then the
+// OS's enhanced/premium voices, then anything in the right language.
+function bestVoice(l) {
+  const all = speechSynthesis.getVoices();
+  const same = all.filter((v) => v.lang.replace("_", "-").toLowerCase() === l.toLowerCase());
+  const pool = same.length ? same : all.filter((v) => v.lang.toLowerCase().startsWith(l.slice(0, 2)));
+  const score = (v) => (/google/i.test(v.name) ? 3 : 0) + (/premium|enhanced|natural|neural/i.test(v.name) ? 2 : 0) + (v.localService ? 0 : 1);
+  return pool.sort((a, b) => score(b) - score(a))[0] || null;
+}
+
 function say(text) {
   $("bubble").textContent = text;
   if (!window.speechSynthesis) return Promise.resolve();
@@ -32,10 +42,9 @@ function say(text) {
   return new Promise((res) => {
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang;
-    const v = speechSynthesis.getVoices().find((v) => v.lang.replace("_", "-") === lang)
-      || speechSynthesis.getVoices().find((v) => v.lang.startsWith(lang.slice(0, 2)));
+    const v = bestVoice(lang);
     if (v) u.voice = v;
-    u.rate = 0.95;
+    u.rate = 1.0;
     u.onend = res; u.onerror = res;
     speechSynthesis.speak(u);
     setTimeout(res, 12000);
@@ -125,7 +134,7 @@ function ask(field, q) {
 }
 
 function locText(d) {
-  return [d.ward ? "Ward " + d.ward : null, d.landmark].filter(Boolean).join(", ") || "—";
+  return [d.ward ? wardWord(lang) + " " + d.ward : null, d.landmark].filter(Boolean).join(", ") || "—";
 }
 
 function showConfirm() {
@@ -150,6 +159,7 @@ function fileIt() {
   try { localStorage.setItem("jc_mine", JSON.stringify(myTickets)); } catch {}
   $("confirmBox").classList.add("hidden");
   mode = "complaint"; draft = null;
+  $("heard").textContent = "";
   say(tr(lang).filed(spokenTicket(item.ticket)));
   $("bubble").innerHTML = `<div class="ticket">${item.ticket}</div><small>${esc(tr(lang).filed(item.ticket))}</small>`;
   renderList();
