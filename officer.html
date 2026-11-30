@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>JanConnect Officer</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body class="officer">
+<header>
+  <div class="brand"><span class="logo">ज</span> JanConnect · Ward Officer</div>
+  <button id="reset" class="btn small">Reset demo</button>
+</header>
+<main>
+  <div class="stats" id="stats"></div>
+  <div class="filters">
+    <select id="fCat"><option value="">All categories</option></select>
+    <select id="fStatus"><option value="">All statuses</option></select>
+    <input id="fWard" placeholder="Ward" />
+  </div>
+  <table>
+    <thead><tr><th>Ticket</th><th>Issue</th><th>Location</th><th>Citizen said</th><th>Status</th><th>Note to citizen</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</main>
+<script src="store.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
+for (const [k, c] of Object.entries(CATEGORIES)) $("fCat").innerHTML += `<option value="${k}">${c.icon} ${c.en}</option>`;
+for (const s of STATUSES) $("fStatus").innerHTML += `<option>${s}</option>`;
+
+function render() {
+  const all = Store.all();
+  const list = all.filter((c) =>
+    (!$("fCat").value || c.category === $("fCat").value) &&
+    (!$("fStatus").value || c.status === $("fStatus").value) &&
+    (!$("fWard").value || c.ward === $("fWard").value.trim())).reverse();
+
+  const byWard = {};
+  all.forEach((c) => { const k = (c.ward || "?") + "|" + c.category; byWard[k] = (byWard[k] || 0) + 1; });
+  const hot = Object.entries(byWard).filter(([, n]) => n >= 2).map(([k, n]) => {
+    const [w, cat] = k.split("|"); return `${CATEGORIES[cat].icon} Ward ${w}: ${n} ${CATEGORIES[cat].en}`; });
+  $("stats").innerHTML = STATUSES.map((s) => `<div class="stat s-${s.replace(" ", "")}"><b>${all.filter((c) => c.status === s).length}</b>${s}</div>`).join("")
+    + (hot.length ? `<div class="stat hot"><b>🔥 Clusters</b>${hot.join("<br>")}</div>` : "");
+
+  $("rows").innerHTML = list.map((c) => `
+    <tr class="${c.severity === "high" ? "urgent" : ""}">
+      <td><b>${c.ticket}</b><br><small>${new Date(c.created).toLocaleString()}</small></td>
+      <td>${CATEGORIES[c.category].icon} ${CATEGORIES[c.category].en}${c.severity === "high" ? " ⚠️" : ""}</td>
+      <td>${c.ward ? "Ward " + esc(c.ward) : ""}${c.landmark ? "<br>" + esc(c.landmark) : ""}</td>
+      <td class="said">“${esc(c.transcript)}”<br><small>${esc(c.lang)}</small></td>
+      <td><select data-t="${c.ticket}" class="st">${STATUSES.map((s) => `<option ${s === c.status ? "selected" : ""}>${s}</option>`).join("")}</select></td>
+      <td><input data-n="${c.ticket}" value="${esc(c.note)}" placeholder="e.g. Repair on Friday" /></td>
+      <td><button class="btn small" data-save="${c.ticket}">Save</button></td>
+    </tr>`).join("") || `<tr><td colspan="7" class="empty">No complaints yet. File one from the citizen app.</td></tr>`;
+
+  document.querySelectorAll("[data-save]").forEach((b) => b.onclick = () => {
+    const t = b.dataset.save;
+    Store.update(t, document.querySelector(`[data-t="${t}"]`).value, document.querySelector(`[data-n="${t}"]`).value);
+    b.textContent = "✓ Sent"; setTimeout(render, 700);
+  });
+}
+["fCat", "fStatus", "fWard"].forEach((id) => $(id).oninput = render);
+$("reset").onclick = () => { if (confirm("Clear all demo complaints?")) { Store.reset(); render(); } };
+window.addEventListener("storage", render);
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>JanConnect</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">ज</span> JanConnect</div>
+  <select id="lang" aria-label="Language"></select>
+</header>
+
+<main id="citizen">
+  <p class="tag">Your Voice. Your Rights. Your Government.</p>
+
+  <div id="bubble" class="bubble">Tap the mic and tell me your problem.</div>
+  <div id="heard" class="heard"></div>
+
+  <button id="mic" class="mic" aria-label="Speak">🎤</button>
+  <div id="state" class="state"></div>
+
+  <div id="confirmBox" class="confirm hidden">
+    <div id="confirmCard" class="card"></div>
+    <div class="row">
+      <button id="yesBtn" class="btn yes">✅ Yes</button>
+      <button id="noBtn" class="btn no">✏️ Change</button>
+    </div>
+  </div>
+
+  <div id="grid" class="grid hidden"></div>
+
+  <button id="mine" class="btn wide">📋 My complaints</button>
+  <div id="list" class="list"></div>
+</main>
+
+<footer>
+  <a href="officer.html" target="_blank">Officer dashboard ↗</a>
+  · <a href="#" id="settings">Settings</a>
+  <div id="ai" style="font-size:.85rem;margin-top:6px"></div>
+</footer>
+
+<script src="store.js"></script>
+<script src="i18n.js"></script>
+<script src="nlu.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
